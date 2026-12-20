@@ -129,7 +129,7 @@ class MainActivity : Activity() {
                     say("Core ${progress.completed}/${progress.total}: ${progress.currentFile}")
                 }
                 installer.installCore(plan)
-                val index = File(gameDir, "assets/indexes/$versionId.json")
+                val index = plan.assetIndex?.let { File(gameDir, it.path) }
                 if (index.isFile) {
                     SatusAssetInstaller(gameDir) { progress ->
                         say("Assets ${progress.completed}/${progress.total}: ${progress.currentFile}")
