@@ -1,19 +1,23 @@
 # Satus Launcher
 
-An Android launcher UI starter for Minecraft Java Edition, with a liquid-glass visual style.
+Android Kotlin launcher interface for Minecraft Java Edition.
 
-## Current build
-- Android/Kotlin project skeleton
-- Liquid-glass-inspired translucent cards and gradient background
-- Home, Versions, Mods, Shaders, Resource Packs, and Settings screens
-- GitHub Actions workflow to build a debug APK
+## Implemented in alpha
+- Official Mojang version manifest browser.
+- Download official version JSON metadata.
+- Modrinth search for mods, shaders, and resource packs.
+- Download latest project files through Android Download Manager to Downloads/Satus.
+- Import local .jar / .zip files into app-private mod, shaderpack, and resourcepack folders.
+- Saved preference controls for memory, resolution, and renderer.
 
-## Important status
-This first alpha is a UI starter, not yet a functional Minecraft launcher. Minecraft runtime integration, Microsoft sign-in, game version/library/asset downloads, Java runtime management, renderer support, mod/shader/resource-pack installation and actual game launching are not implemented yet.
+## Not implemented yet
+- Full Minecraft version installation (client jar, libraries, assets, natives and checksums).
+- PojavLauncher runtime embedding and actual Play/launch flow.
+- Automatic copying/import of downloaded files into a selected game profile.
+- Microsoft authentication and profile management.
+- Applying RAM, resolution, and renderer preferences to the game process.
 
-Never enter account credentials into this prototype.
+The PojavLauncher button only opens the separate PojavLauncher app if it is installed. It does not embed Pojav or start a game from Satus. The version screen currently downloads metadata only, not a playable installation.
 
 ## Build
-The GitHub Actions workflow runs on pushes to main and can also be started manually from Actions. It builds a debug APK and uploads it as an artifact.
-
-Target development device: Realme Note 50 (RMX3834), Android 15, 4 GB RAM.
+GitHub Actions builds a debug APK with JDK 17 and Gradle 8.7.
