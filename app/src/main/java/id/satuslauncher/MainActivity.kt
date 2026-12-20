@@ -12,6 +12,9 @@ import android.view.Gravity
 import android.view.View
 import android.widget.*
 import org.json.JSONObject
+import id.satuslauncher.engine.MinecraftManifestRepository
+import id.satuslauncher.engine.SatusInstaller
+import id.satuslauncher.engine.SatusAssetInstaller
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -88,31 +91,61 @@ class MainActivity : Activity() {
     private fun home() {
         card("WELCOME","Kelola versi Minecraft, mod, shader, dan resource pack dari satu aplikasi.")
         card("DEVICE","Android • Realme Note 50 • RAM 4 GB")
-        card("ENGINE STATUS","PojavLauncher belum tertanam. Versi game belum bisa dipasang lengkap atau dijalankan dari Satus.")
+        card("ENGINE STATUS","Installer client, library artifact, dan asset sedang dibangun. Runtime Java Android dan tombol Play internal belum tersedia.")
         card("DOWNLOADS","File yang diunduh disimpan di folder Downloads/Satus.")
-        add(btn("Open PojavLauncher (if installed)") {
-            val i=packageManager.getLaunchIntentForPackage("net.kdt.pojavlaunch") ?: packageManager.getLaunchIntentForPackage("net.kdt.pojavlaunch.debug")
-            if(i!=null) startActivity(i) else Toast.makeText(this,"PojavLauncher belum terpasang",Toast.LENGTH_LONG).show()
-        })
     }
     private fun versions() {
-        card("OFFICIAL MINECRAFT VERSIONS","Daftar ini diambil dari manifest Mojang. Tombol mengunduh JSON metadata resmi saja, bukan seluruh file game.")
+        card("OFFICIAL MINECRAFT VERSIONS","Pilih versi lalu tekan INSTALL FILES. Satus mengunduh client, library artifact, asset index, dan seluruh asset object; ini belum berarti game sudah bisa di-Play.")
         val bar=ProgressBar(this); add(bar)
         worker.execute {
             try {
-                val a=JSONObject(http("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")).getJSONArray("versions")
+                val repository = MinecraftManifestRepository()
+                val versions = repository.fetchVersions()
                 runOnUiThread {
                     content.removeView(bar)
-                    for(i in 0 until minOf(a.length(),50)) {
-                        val v=a.getJSONObject(i); val id=v.getString("id")
+                    for (version in versions.take(40)) {
                         val row=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(12),dp(10),dp(12),dp(10));background=glass(0x20FFFFFF)}
-                        row.addView(txt(id,16f,Color.WHITE,true)); row.addView(txt(v.getString("type").uppercase()+" • "+v.optString("releaseTime").take(10),11f,0xFFB8C8E8.toInt()))
-                        row.addView(btn("Download metadata") { download(v.getString("url"),"minecraft-"+id+".json") })
+                        row.addView(txt(version.id,16f,Color.WHITE,true))
+                        row.addView(txt(version.type.uppercase()+" • "+version.releaseTime.take(10),11f,0xFFB8C8E8.toInt()))
+                        row.addView(btn("INSTALL FILES") { installVersion(version.id) })
                         add(row)
                     }
-                    say("Loaded "+minOf(a.length(),50)+" Mojang versions")
+                    say("Loaded "+versions.size+" official versions")
                 }
             } catch(e:Exception) { runOnUiThread{content.removeView(bar);card("ERROR",e.message ?: "Mojang request failed")} }
+        }
+    }
+
+    private fun installVersion(versionId: String) {
+        val gameDir = File(getExternalFilesDir(null), "minecraft")
+        say("Preparing $versionId ...")
+        worker.execute {
+            try {
+                val repository = MinecraftManifestRepository()
+                val version = repository.fetchVersions().firstOrNull { it.id == versionId }
+                    ?: throw IllegalStateException("Version not found in Mojang manifest.")
+                val plan = repository.resolveInstallPlan(version)
+                val installer = SatusInstaller(gameDir) { progress ->
+                    say("Core ${progress.completed}/${progress.total}: ${progress.currentFile}")
+                }
+                installer.installCore(plan)
+                val index = File(gameDir, "assets/indexes/$versionId.json")
+                if (index.isFile) {
+                    SatusAssetInstaller(gameDir) { progress ->
+                        say("Assets ${progress.completed}/${progress.total}: ${progress.currentFile}")
+                    }.install(index)
+                }
+                say("Files downloaded for $versionId. Java runtime, native libraries, login, and in-app Play are still pending.")
+                runOnUiThread {
+                    AlertDialog.Builder(this)
+                        .setTitle("Download stage complete")
+                        .setMessage("Core files and asset objects for $versionId are installed. This version is NOT playable yet: Android Java runtime, native extraction, launch arguments, and account authentication are not integrated.")
+                        .setPositiveButton("OK", null).show()
+                }
+            } catch (e: Exception) {
+                say("Install failed: ${e.message}")
+                runOnUiThread { AlertDialog.Builder(this).setTitle("Install failed").setMessage(e.message ?: "Unknown error").setPositiveButton("OK", null).show() }
+            }
         }
     }
     private fun catalog(kind:String) {
