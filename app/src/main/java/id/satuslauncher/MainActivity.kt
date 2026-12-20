@@ -130,11 +130,13 @@ class MainActivity : Activity() {
                 }
                 installer.installCore(plan)
                 val index = plan.assetIndex?.let { File(gameDir, it.path) }
-                if (index.isFile) {
-                    SatusAssetInstaller(gameDir) { progress ->
-                        say("Assets ${progress.completed}/${progress.total}: ${progress.currentFile}")
-                    }.install(index)
+                    ?: throw IllegalStateException("Mojang did not provide an asset index for $versionId.")
+                if (!index.isFile) {
+                    throw IllegalStateException("Asset index file is missing: ${index.path}")
                 }
+                SatusAssetInstaller(gameDir) { progress ->
+                    say("Assets ${progress.completed}/${progress.total}: ${progress.currentFile}")
+                }.install(index)
                 say("Files downloaded for $versionId. Java runtime, native libraries, login, and in-app Play are still pending.")
                 runOnUiThread {
                     AlertDialog.Builder(this)
