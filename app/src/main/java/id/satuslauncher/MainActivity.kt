@@ -43,7 +43,12 @@ class MainActivity : Activity() {
     private fun txt(s:String, z:Float=14f, c:Int=Color.WHITE, bold:Boolean=false) = TextView(this).apply {
         text=s; textSize=z; setTextColor(c); if(bold) setTypeface(typeface,Typeface.BOLD)
     }
-    private fun btn(s:String, f:()->Unit) = Button(this).apply { text=s; isAllCaps=false; setOnClickListener{f()} }
+    private fun btn(s:String, f:()->Unit) = Button(this).apply {
+        text=s; isAllCaps=false; textSize=13f; setTextColor(Color.WHITE)
+        background=glass(0xFF176B9A.toInt())
+        setPadding(dp(14),dp(5),dp(14),dp(5))
+        setOnClickListener{f()}
+    }
     private fun add(v:View) { content.addView(v,LinearLayout.LayoutParams(-1,-2).apply{bottomMargin=dp(8)}) }
     private fun say(s:String) { runOnUiThread { status?.text=s } }
     private fun http(u:String):String {
@@ -53,26 +58,51 @@ class MainActivity : Activity() {
     }
     private fun show(p:String) {
         page=p
+        window.statusBarColor=Color.rgb(8,15,29)
+        window.navigationBarColor=Color.rgb(8,15,29)
         val root=LinearLayout(this).apply {
-            orientation=LinearLayout.VERTICAL; setPadding(dp(15),dp(15),dp(15),dp(8))
-            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(0xFF101D38.toInt(),0xFF090D18.toInt(),0xFF17213A.toInt()))
+            orientation=LinearLayout.VERTICAL
+            setPadding(dp(16),dp(12),dp(16),dp(10))
+            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFF101E38.toInt(),0xFF080F1D.toInt(),0xFF101A31.toInt()))
         }
-        root.addView(txt("JAVA EDITION / ANDROID",11f,0xFF9DDCFF.toInt(),true))
-        root.addView(txt("Satus Launcher",27f,Color.WHITE,true))
-        root.addView(txt("LIQUID GLASS • FUNCTIONAL ALPHA",10f,0xFFB7C8E8.toInt()))
+        val top=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
+        val brand=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
+        brand.addView(txt("SATUS / JAVA EDITION",10f,0xFF83DFFF.toInt(),true))
+        brand.addView(txt("Launcher",25f,Color.WHITE,true))
+        top.addView(brand,LinearLayout.LayoutParams(0,-2,1f))
+        top.addView(TextView(this).apply {
+            text="ALPHA";textSize=10f;gravity=Gravity.CENTER;setTextColor(0xFFBDEEFF.toInt())
+            setPadding(dp(12),dp(7),dp(12),dp(7));background=glass(0x332C9FD0)
+        })
+        root.addView(top)
+        root.addView(txt("Your Minecraft library, in one place.",12f,0xFF9EAFCC.toInt()).apply{
+            setPadding(0,dp(3),0,dp(12))
+        })
         val nav=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
         pages.forEach { item ->
             nav.addView(TextView(this).apply {
-                text=item; textSize=11f; gravity=Gravity.CENTER; setTextColor(Color.WHITE)
-                setPadding(dp(12),dp(12),dp(12),dp(12)); background=glass(if(item==p) 0x6649BFFF else 0x18FFFFFF)
+                text=item; textSize=11f; gravity=Gravity.CENTER
+                setTextColor(if(item==p) 0xFF071525.toInt() else 0xFFD8E6F8.toInt())
+                setPadding(dp(13),dp(11),dp(13),dp(11))
+                background=glass(if(item==p) 0xFF8BDFFF.toInt() else 0x22FFFFFF)
                 setOnClickListener{show(item)}
-            },LinearLayout.LayoutParams(-2,dp(42)).apply{marginEnd=dp(5)})
+            },LinearLayout.LayoutParams(-2,dp(42)).apply{marginEnd=dp(6)})
         }
-        val navScroll=HorizontalScrollView(this).apply{isHorizontalScrollBarEnabled=false;addView(nav)}
-        root.addView(navScroll,LinearLayout.LayoutParams(-1,dp(52)))
-        content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
-        root.addView(ScrollView(this).apply{addView(content);isFillViewport=true},LinearLayout.LayoutParams(-1,0,1f))
-        status=txt("Ready",11f,0xFF9DDCFF.toInt()); root.addView(status)
+        root.addView(HorizontalScrollView(this).apply{
+            isHorizontalScrollBarEnabled=false;addView(nav)
+        },LinearLayout.LayoutParams(-1,dp(48)))
+        content=LinearLayout(this).apply{
+            orientation=LinearLayout.VERTICAL
+            setPadding(0,dp(8),0,dp(8))
+        }
+        root.addView(ScrollView(this).apply{
+            addView(content);isFillViewport=true;clipToPadding=false
+        },LinearLayout.LayoutParams(-1,0,1f))
+        status=txt("●  READY",10f,0xFF82DFFF.toInt(),true).apply{
+            setPadding(dp(3),dp(8),0,0)
+        }
+        root.addView(status)
         setContentView(root)
         when(p) {
             "Home" -> home()
@@ -84,15 +114,42 @@ class MainActivity : Activity() {
         }
     }
     private fun card(t:String,b:String) {
-        val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(13),dp(14),dp(13));background=glass()}
-        box.addView(txt(t,12f,0xFF9DDCFF.toInt(),true)); box.addView(txt(b,14f).apply{setPadding(0,dp(6),0,0)})
+        val box=LinearLayout(this).apply{
+            orientation=LinearLayout.VERTICAL
+            setPadding(dp(16),dp(15),dp(16),dp(15))
+            background=glass(0x24FFFFFF)
+            elevation=dp(2).toFloat()
+        }
+        box.addView(txt(t,11f,0xFF86DFFF.toInt(),true))
+        box.addView(txt(b,14f,0xFFE4ECFA.toInt()).apply{
+            setPadding(0,dp(7),0,0);setLineSpacing(dp(2).toFloat(),1f)
+        })
         add(box)
     }
     private fun home() {
-        card("WELCOME","Kelola versi Minecraft, mod, shader, dan resource pack dari satu aplikasi.")
-        card("DEVICE","Android • Realme Note 50 • RAM 4 GB")
-        card("ENGINE STATUS","Installer client, library artifact, dan asset sedang dibangun. Runtime Java Android dan tombol Play internal belum tersedia.")
-        card("DOWNLOADS","File yang diunduh disimpan di folder Downloads/Satus.")
+        val hero=LinearLayout(this).apply{
+            orientation=LinearLayout.VERTICAL
+            setPadding(dp(19),dp(20),dp(19),dp(18))
+            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFF176B9A.toInt(),0xFF243D70.toInt(),0xFF182541.toInt())).apply{
+                cornerRadius=dp(25).toFloat()
+                setStroke(dp(1),0x668DE5FF)
+            }
+        }
+        hero.addView(txt("MINECRAFT JAVA",11f,0xFFC8F2FF.toInt(),true))
+        hero.addView(txt("Build your\nnext world.",29f,Color.WHITE,true).apply{
+            setPadding(0,dp(9),0,dp(7))
+        })
+        hero.addView(txt("A cleaner home for versions, mods and packs.",12f,0xFFE0F5FF.toInt()))
+        hero.addView(btn("BROWSE VERSIONS  →"){show("Versions")}.apply{
+            setTextColor(0xFF10243A.toInt())
+            background=glass(0xFFE3F8FF.toInt())
+        })
+        add(hero)
+        card("QUICK ACCESS","Choose Versions to install official Minecraft files, or open Mods, Shaders and Packs to browse your setup.")
+        card("DEVICE PROFILE","Android 15 • ARM64 • 4 GB RAM")
+        card("ENGINE PROGRESS","The installer downloads Minecraft client files, libraries and assets. The Android Java runtime, native graphics bridge, account sign-in and internal Play engine are not ready yet.")
+        card("STORAGE","Downloaded game data is stored in the app's private external files directory.")
     }
     private fun versions() {
         card("OFFICIAL MINECRAFT VERSIONS","Pilih versi lalu tekan INSTALL FILES. Satus mengunduh client, library artifact, asset index, dan seluruh asset object; ini belum berarti game sudah bisa di-Play.")
